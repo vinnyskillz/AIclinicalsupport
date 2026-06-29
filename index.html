@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KNH-DSS | Clinical Decision Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     SIDEBAR NAV (Health Pro style)
+══════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="brand-cross">+</span>
+    <span class="brand-name">KNH&#8209;DSS</span>
+  </div>
+
+  <div class="sidebar-search">
+    <input type="text" placeholder="Search Module (Ctrl+s)" id="sidebarSearch">
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <button class="nav-item active" data-screen="dashboard">
+      <span class="nav-icon">&#9707;</span> Dashboard
+    </button>
+    <button class="nav-item" data-screen="encounter">
+      <span class="nav-icon">&#128203;</span> New Encounter
+    </button>
+    <button class="nav-item" data-screen="queue">
+      <span class="nav-icon">&#128101;</span> Patient Queue <span class="nav-badge" id="queueBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-item" data-screen="recent">
+      <span class="nav-icon">&#128337;</span> Recent Cases
+    </button>
+
+    <div class="nav-section-label">Clinical</div>
+    <button class="nav-item" data-screen="rec" id="navRecBtn">
+      <span class="nav-icon">&#129504;</span> Recommendations
+    </button>
+    <button class="nav-item" data-screen="guidelines">
+      <span class="nav-icon">&#128214;</span> Guidelines
+    </button>
+
+    <div class="nav-section-label">System</div>
+    <button class="nav-item" data-screen="users" id="navUsersBtn" style="display:none">
+      <span class="nav-icon">&#128100;</span> User Management
+    </button>
+    <button class="nav-item" data-screen="eval">
+      <span class="nav-icon">&#11088;</span> Evaluation
+    </button>
+    <button class="nav-item" data-screen="help">
+      <span class="nav-icon">&#8505;</span> Help &amp; About
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user" id="sidebarUser">
+      <div class="user-avatar" id="sidebarAvatar">AU</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarName">Loading…</div>
+        <div class="user-role" id="sidebarRole">Outpatient</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════════
+     TOP NAVBAR
+══════════════════════════════════════════════════ -->
+<div class="app-shell">
+<header class="topbar">
+  <button class="hamburger" id="hamburger" aria-label="Toggle sidebar">&#9776;</button>
+  <div class="topbar-left">
+    <span class="topbar-title" id="topbarTitle">Dashboard</span>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-meta">
+      <span class="topbar-time" id="currentTime">--:--</span>
+      <span class="topbar-date" id="currentDate"></span>
+    </div>
+    <div class="user-menu-wrap">
+      <button class="topbar-user" id="navUserToggle">
+        <div class="topbar-avatar" id="topbarAvatar">AU</div>
+        <span id="topbarName">Loading…</span>
+        <span class="chevron">&#8964;</span>
+      </button>
+      <div class="user-dropdown" id="userMenu">
+        <div class="udrop-header">
+          <div class="udrop-avatar" id="udropAvatar">AU</div>
+          <div>
+            <div class="udrop-name" id="udropName">Provider</div>
+            <div class="udrop-role" id="udropRole">Outpatient</div>
+          </div>
+        </div>
+        <hr class="udrop-hr">
+        <button class="udrop-item" id="profileMenuBtn">&#9881; Profile Settings</button>
+        <button class="udrop-item danger" id="logoutBtn">&#10148; Sign out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: DASHBOARD
+══════════════════════════════════════════════════ -->
+<main class="main" id="main">
+<section class="screen active" id="screen-dashboard">
+  <div class="page-header">
+    <h2>Dashboard</h2>
+    <div class="ph-meta">
+      <span class="live-badge">&#9679; Live</span>
+      <span id="dashUpdated">Last updated: just now</span>
+    </div>
+  </div>
+
+  <!-- KPI Tiles -->
+  <div class="kpi-row">
+    <div class="kpi-tile tile-blue">
+      <div class="kpi-icon">&#128101;</div>
+      <div class="kpi-body">
+        <div class="kpi-val" id="kpiEncounters">0</div>
+        <div class="kpi-label">Encounters Today</div>
+      </div>
+    </div>
+    <div class="kpi-tile tile-teal">
+      <div class="kpi-icon">&#129504;</div>
+      <div class="kpi-body">
+        <div class="kpi-val" id="kpiAI">0</div>
+        <div class="kpi-label">AI Analyses</div>
+      </div>
+    </div>
+    <div class="kpi-tile tile-amber">
+      <div class="kpi-icon">&#128101;</div>
+      <div class="kpi-body">
+        <div class="kpi-val" id="kpiQueue">0</div>
+        <div class="kpi-label">In Queue</div>
+      </div>
+    </div>
+    <div class="kpi-tile tile-red">
+      <div class="kpi-icon">&#9888;</div>
+      <div class="kpi-body">
+        <div class="kpi-val" id="kpiUrgent">0</div>
+        <div class="kpi-label">Urgent / Emergency</div>
+      </div>
+    </div>
+    <div class="kpi-tile tile-purple">
+      <div class="kpi-icon">&#9989;</div>
+      <div class="kpi-body">
+        <div class="kpi-val" id="kpiAccepted">0</div>
+        <div class="kpi-label">Accepted Dx</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="dash-grid">
+    <div class="dash-card span2">
+      <div class="dash-card-head">
+        <span class="dash-card-title">Symptom Frequency — Today</span>
+      </div>
+      <canvas id="symptomChart" height="180"></canvas>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-head">
+        <span class="dash-card-title">Top Diagnoses</span>
+      </div>
+      <canvas id="dxChart" height="180"></canvas>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-head">
+        <span class="dash-card-title">Urgency Distribution</span>
+      </div>
+      <canvas id="urgencyChart" height="180"></canvas>
+    </div>
+  </div>
+
+  <!-- Shortcuts + Recent -->
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="dash-card-head"><span class="dash-card-title">Quick Actions</span></div>
+      <div class="shortcut-grid">
+        <button class="shortcut-btn" onclick="nav('encounter')">&#128203;<br>New Encounter</button>
+        <button class="shortcut-btn" onclick="nav('queue')">&#128101;<br>View Queue</button>
+        <button class="shortcut-btn" onclick="nav('guidelines')">&#128214;<br>Guidelines</button>
+        <button class="shortcut-btn" onclick="nav('recent')">&#128337;<br>Recent Cases</button>
+      </div>
+    </div>
+    <div class="dash-card span2">
+      <div class="dash-card-head"><span class="dash-card-title">Recent Encounters</span></div>
+      <div id="dashRecentList" class="dash-recent-list">
+        <div class="empty-state">No encounters yet today. Start a new encounter to see data here.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: NEW ENCOUNTER
+══════════════════════════════════════════════════ -->
+<section class="screen" id="screen-encounter">
+  <div class="page-header">
+    <h2>New Patient Encounter</h2>
+    <div class="ph-actions">
+      <button class="btn btn-ghost" onclick="loadDemo()">&#128203; Load Demo</button>
+      <button class="btn btn-ghost" onclick="clearForm()">&#10006; Clear</button>
+      <button class="btn btn-primary" onclick="analyze()">&#129504; Generate Recommendation</button>
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <!-- Demographics -->
+    <div class="form-card">
+      <h3 class="fc-title">&#128100; Demographics</h3>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Age Band</label>
+          <select id="ageBand">
+            <option value="">Select…</option>
+            <option>Neonate (0–28 days)</option><option>Infant (1–12 months)</option>
+            <option>Child (1–5 years)</option><option>Child (6–12 years)</option>
+            <option>Adolescent (13–17 years)</option><option>Adult (18–44 years)</option>
+            <option>Adult (45–64 years)</option><option>Older Adult (65+ years)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Sex</label>
+          <select id="sex"><option value="">Select…</option><option>Male</option><option>Female</option><option>Other/Unknown</option></select>
+        </div>
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Weight (kg)</label>
+          <input type="number" id="weight" placeholder="e.g. 68" min="1" max="300">
+        </div>
+        <div class="fg">
+          <label>Pregnancy Status</label>
+          <select id="pregnancy">
+            <option value="N/A">N/A</option><option>Pregnant</option><option>Postpartum (&lt;6 wks)</option><option>Unknown</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vitals -->
+    <div class="form-card">
+      <h3 class="fc-title">&#9889; Vitals</h3>
+      <div id="vitalsAlert" class="vitals-alert" style="display:none"></div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Temperature (°C)</label>
+          <input type="number" id="temperature" placeholder="e.g. 37.2" step="0.1" oninput="checkVitals()">
+        </div>
+        <div class="fg">
+          <label>Blood Pressure (mmHg)</label>
+          <input type="text" id="bloodPressure" placeholder="e.g. 120/80" oninput="checkVitals()">
+        </div>
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Pulse (bpm)</label>
+          <input type="number" id="pulse" placeholder="e.g. 82" oninput="checkVitals()">
+        </div>
+        <div class="fg">
+          <label>SpO₂ (%)</label>
+          <input type="number" id="spo2" placeholder="e.g. 98" oninput="checkVitals()">
+        </div>
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Resp. Rate (/min)</label>
+          <input type="number" id="rr" placeholder="e.g. 18" oninput="checkVitals()">
+        </div>
+        <div class="fg">
+          <label>GCS (3–15)</label>
+          <input type="number" id="gcs" placeholder="e.g. 15" min="3" max="15" oninput="checkVitals()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Symptoms -->
+    <div class="form-card full-width">
+      <h3 class="fc-title">&#128203; Symptoms</h3>
+      <input type="text" class="symptom-search" id="symptomSearch" placeholder="Filter symptoms…" oninput="filterChips()">
+      <div class="chip-grid" id="chipGrid"></div>
+      <p class="field-error hidden" id="symptomsError">Select at least one symptom before generating a recommendation.</p>
+      <button class="btn btn-ghost btn-sm" style="margin-top:.75rem" onclick="addChip()">+ Add custom symptom</button>
+    </div>
+
+    <!-- History & Context -->
+    <div class="form-card">
+      <h3 class="fc-title">&#128196; History &amp; Context</h3>
+      <div class="fg">
+        <label>Medical History / Comorbidities</label>
+        <textarea id="medHistory" rows="3" placeholder="e.g. Known diabetes, hypertension, previous TB…"></textarea>
+      </div>
+      <div class="fg">
+        <label>Lab / Investigation Results</label>
+        <textarea id="labResults" rows="3" placeholder="e.g. Malaria RDT negative, Hb 9 g/dL, WBC elevated…"></textarea>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="form-card">
+      <h3 class="fc-title">&#128337; Symptom Timeline</h3>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Duration</label>
+          <select id="duration">
+            <option value="">Select…</option>
+            <option>Hours (&lt;24h)</option><option>1–3 days</option><option>4–7 days</option>
+            <option>1–2 weeks</option><option>2–4 weeks</option><option>More than 4 weeks</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Onset</label>
+          <select id="onset">
+            <option value="">Select…</option>
+            <option>Sudden (&lt;1h)</option><option>Rapid (1–24h)</option><option>Gradual (&gt;24h)</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg-row">
+        <div class="fg">
+          <label>Severity (1–10)</label>
+          <select id="severity">
+            <option value="">Select…</option>
+            <option>1–3 (Mild)</option><option>4–6 (Moderate)</option><option>7–10 (Severe)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Travel / Exposure History</label>
+          <input type="text" id="travel" placeholder="e.g. malaria-endemic region, flood area…">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: RECOMMENDATION
+══════════════════════════════════════════════════ -->
+<section class="screen" id="screen-rec">
+  <div class="page-header">
+    <h2>Clinical Recommendations</h2>
+    <div class="ph-actions">
+      <div class="engine-badge" id="engineBadge"></div>
+      <button class="btn btn-ghost" onclick="printRec()">&#128438; Print</button>
+      <button class="btn btn-ghost" id="feedbackOpenBtn">&#128172; Feedback</button>
+      <button class="btn btn-ghost" id="addToQueueBtn">+ Queue</button>
+      <button class="btn btn-primary" id="overrideOpenBtn">&#9998; Override</button>
+    </div>
+  </div>
+  <div id="engineNote" class="engine-note"></div>
+  <div id="recContainer" class="rec-container"></div>
+
+  <div class="xai-box" id="xaiBox" style="display:none">
+    <h4>Key Factors Considered</h4>
+    <div class="xai-factors" id="xaiFactors"></div>
+    <div class="xai-disclaimer" id="xaiDisclaimer"></div>
+  </div>
+
+  <div class="narrative-panel" id="narrativePanel" style="display:none">
+    <div class="np-head">
+      <span class="np-title">&#129504; AI Clinical Narrative</span>
+      <span class="np-meta" id="narrativeMeta"></span>
+    </div>
+    <div class="np-body" id="narrativeBox"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: PATIENT QUEUE
+══════════════════════════════════════════════════ -->
+<section class="screen" id="screen-queue">
+  <div class="page-header">
+    <h2>Patient Queue</h2>
+    <div class="ph-actions">
+      <button class="btn btn-primary" id="addToQueueTopBtn">+ Add Patient</button>
+    </div>
+  </div>
+  <div class="table-card">
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Queue No.</th><th>Age / Sex</th><th>Complaint</th><th>Wait (min)</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="queueBody"><tr><td colspan="7" class="table-empty">Queue is empty.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: RECENT CASES
+══════════════════════════════════════════════════ -->
+<section class="screen" id="screen-recent">
+  <div class="page-header"><h2>Recent Encounters</h2></div>
+  <div id="encList" class="enc-list"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: GUIDELINES
+══════════════════════════════════════════════════ -->
+<section class="screen" id="screen-guidelines">
+  <div class="page-header">
+    <h2>Clinical Guidelines</h2>
+    <p class="ph-sub">WHO · NICE · CDC · GOLD · GINA · MOH Kenya · IDSA · ESC/AHA · ICHD-3 · ARIA · WAO · ACOG · ADA · mhGAP</p>
+  </div>
+  <div class="guide-grid" id="guideGrid"></div>
+  <div class="guide-detail" id="guideDetail"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: USER MANAGEMENT (Admin only)
+══════════════════════════════════════════════════ -->
+<section class="screen" id="screen-users">
+  <div class="page-header">
+    <h2>User Management</h2>
+    <div class="ph-actions">
+      <button class="btn btn-primary" onclick="showModal('addUserModal')">+ Add User</button>
+    </div>
+  </div>
+  <div class="table-card">
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Department</th><th>Cadre</th><th>Actions</th></tr></thead>
+      <tbody id="usersBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: EVALUATION
+══════════════════════════════════════════════════ -->
+<section class="screen" id="screen-eval">
+  <div class="page-header"><h2>System Evaluation</h2></div>
+  <div class="eval-card">
+    <div class="fg">
+      <label>Usability (1–10): <strong><span id="usabilityVal">5</span></strong></label>
+      <input type="range" id="usability" min="1" max="10" value="5" oninput="document.getElementById('usabilityVal').textContent=this.value">
+    </div>
+    <div class="fg">
+      <label>Trust in AI recommendations (1–10): <strong><span id="trustVal">5</span></strong></label>
+      <input type="range" id="trust" min="1" max="10" value="5" oninput="document.getElementById('trustVal').textContent=this.value">
+    </div>
+    <div class="fg">
+      <label>Overall Rating</label>
+      <div class="star-row" id="starRow">
+        <span class="star" data-v="1">&#9733;</span><span class="star" data-v="2">&#9733;</span>
+        <span class="star" data-v="3">&#9733;</span><span class="star" data-v="4">&#9733;</span>
+        <span class="star lit" data-v="5">&#9733;</span>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Comments</label>
+      <textarea id="evalComments" rows="4" placeholder="Any feedback on accuracy, workflow, or suggestions for improvement…"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitEval()">Submit Evaluation</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN: HELP
+══════════════════════════════════════════════════ -->
+<section class="screen" id="screen-help">
+  <div class="page-header"><h2>Help &amp; About</h2></div>
+  <div class="help-grid">
+    <div class="help-card">
+      <h3>About KNH-DSS v3</h3>
+      <p>AI-powered outpatient clinical decision support for Kenyatta National Hospital and global deployment. Combines live AI reasoning (Claude) with an offline rule-based fallback covering 29 conditions across 9 clinical systems.</p>
+      <p>References WHO, NICE, CDC, GOLD, GINA, MOH Kenya, IDSA, ESC/AHA, ICHD-3, ARIA, WAO, ACOG, ADA, ATA, and mhGAP protocols.</p>
+    </div>
+    <div class="help-card">
+      <h3>Supported Conditions</h3>
+      <div id="conditionGrid" class="condition-grid"></div>
+    </div>
+  </div>
+</section>
+
+</main><!-- end .main -->
+</div><!-- end .app-shell -->
+
+<!-- ══════════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════════ -->
+
+<!-- Override -->
+<div class="modal-overlay" id="overrideModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Provider Override</h3><button class="modal-close" data-close="overrideModal">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="fg"><label>Final Diagnosis</label><input type="text" id="overrideDx" placeholder="Enter your clinical diagnosis"></div>
+      <div class="fg"><label>ICD-10 Code</label><input type="text" id="overrideIcd" placeholder="e.g. J18.9"></div>
+      <div class="fg"><label>Clinical Reasoning / Override Reason</label><textarea id="overrideReason" rows="3"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="overrideModal">Cancel</button><button class="btn btn-primary" id="saveOverrideBtn">Save Override</button></div>
+  </div>
+</div>
+
+<!-- Feedback -->
+<div class="modal-overlay" id="feedbackModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Recommendation Feedback</h3><button class="modal-close" data-close="feedbackModal">&#10005;</button></div>
+    <div class="modal-body">
+      <p>How accurate was this recommendation?</p>
+      <div class="fb-rating-row">
+        <button class="btn btn-ghost" data-fb="helpful">&#128077; Helpful</button>
+        <button class="btn btn-ghost" data-fb="partial">&#128071; Partially</button>
+        <button class="btn btn-ghost" data-fb="wrong">&#128078; Inaccurate</button>
+      </div>
+      <div class="fg" style="margin-top:1rem"><label>Comments (optional)</label><textarea id="feedbackText" rows="3"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="feedbackModal">Cancel</button><button class="btn btn-primary" id="saveFeedbackBtn">Submit</button></div>
+  </div>
+</div>
+
+<!-- Add to Queue -->
+<div class="modal-overlay" id="queueModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add to Patient Queue</h3><button class="modal-close" data-close="queueModal">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="fg-row">
+        <div class="fg"><label>Age Band</label><select id="qAgeBand"><option>Adult (18–44 years)</option><option>Child (1–5 years)</option><option>Older Adult (65+ years)</option></select></div>
+        <div class="fg"><label>Sex</label><select id="qSex"><option>Male</option><option>Female</option><option>Other/Unknown</option></select></div>
+      </div>
+      <div class="fg"><label>Chief Complaint</label><input type="text" id="qComplaint" placeholder="e.g. Fever and cough for 3 days"></div>
+      <div class="fg"><label>Priority</label><select id="qPriority"><option value="pending">Routine</option><option value="urgent">Urgent</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="queueModal">Cancel</button><button class="btn btn-primary" id="saveQueueBtn">Add to Queue</button></div>
+  </div>
+</div>
+
+<!-- Profile -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Profile Settings</h3><button class="modal-close" data-close="profileModal">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="fg"><label>Full Name</label><input type="text" id="providerName"></div>
+      <div class="fg"><label>Cadre / Title</label><input type="text" id="providerCadre"></div>
+      <div class="fg"><label>Department</label><input type="text" id="providerDept"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="profileModal">Cancel</button><button class="btn btn-primary" id="saveProfileBtn">Save</button></div>
+  </div>
+</div>
+
+<!-- Add User (Admin) -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add New User</h3><button class="modal-close" data-close="addUserModal">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="fg-row">
+        <div class="fg"><label>Full Name *</label><input type="text" id="newUserName" placeholder="e.g. Dr. A. Kamau"></div>
+        <div class="fg"><label>Username *</label><input type="text" id="newUserUsername" placeholder="e.g. a.kamau"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Email</label><input type="email" id="newUserEmail" placeholder="e.g. a.kamau@knh.or.ke"></div>
+        <div class="fg"><label>Password *</label><input type="password" id="newUserPassword" placeholder="Min 6 characters"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Cadre / Role</label><select id="newUserCadre">
+          <option>Medical Officer</option><option>Clinical Officer</option><option>Nurse</option>
+          <option>Consultant</option><option>Intern</option><option>Administrator</option>
+        </select></div>
+        <div class="fg"><label>Department</label><input type="text" id="newUserDept" placeholder="e.g. Outpatient Department"></div>
+      </div>
+      <div class="fg"><label>System Role</label><select id="newUserRole">
+        <option value="user">User (clinical access only)</option>
+        <option value="admin">Admin (full access + user management)</option>
+      </select></div>
+      <p class="field-error hidden" id="addUserError"></p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="addUserModal">Cancel</button><button class="btn btn-primary" id="saveUserBtn">Create User</button></div>
+  </div>
+</div>
+
+<!-- Reset Password (Admin) -->
+<div class="modal-overlay" id="resetPwModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Reset Password</h3><button class="modal-close" data-close="resetPwModal">&#10005;</button></div>
+    <div class="modal-body">
+      <p id="resetPwLabel">Set a new password for this user.</p>
+      <div class="fg"><label>New Password *</label><input type="password" id="resetPwValue" placeholder="Min 6 characters"></div>
+      <input type="hidden" id="resetPwUsername">
+      <p class="field-error hidden" id="resetPwError"></p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="resetPwModal">Cancel</button><button class="btn btn-primary" id="saveResetPwBtn">Reset Password</button></div>
+  </div>
+</div>
+
+<!-- Generic Confirm -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h3 id="confirmTitle">Confirm</h3><button class="modal-close" data-close="confirmModal">&#10005;</button></div>
+    <div class="modal-body">
+      <p id="confirmBody"></p>
+      <div id="confirmInputWrap" style="display:none;margin-top:.75rem">
+        <input type="text" id="confirmInput" placeholder="">
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close="confirmModal">Cancel</button><button class="btn btn-primary" id="confirmActionBtn">Confirm</button></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
